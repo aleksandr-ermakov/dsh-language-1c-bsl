@@ -32,6 +32,7 @@
 	Дата = '20240101';               // дата → --shiki-token-string-expression
 	Текст = "ООО ""Ромашка""";       // строка → --shiki-token-string
 	Фраза = СтрШаблон("%1", Число);  // вызов → --shiki-token-function
+	Текст = Строка(Число);           // конверсия — тоже вызов: --shiki-token-function
 
 	// Слова запроса → keyword, параметр запроса → link,
 	// строки внутри запроса → --shiki-token-string-expression

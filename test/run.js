@@ -330,10 +330,18 @@ test('an aggregate is a call only when a parenthesis follows it', () => {
   assert.deepEqual(textsOfKind(alias, 0, 'query-keyword'), ['ВЫБРАТЬ', 'КАК'])
 })
 
-test('a type name is painted as ordinary text', () => {
-  // Types double as variable names (`Строка = …`), so they must not add markup.
+test('a type name is painted as ordinary text, but its conversion is a call', () => {
+  // Types double as variable names (`Строка = …`), so they must not add markup,
+  // while `Строка(5)`, `Число(А)`, `Дата(Х)` are method calls.
   assert.equal(paletteEntryOf('lang1c-t-type'), '--shiki-foreground')
   assert.equal(paletteEntryOf('lang1c-t-constant'), '--shiki-token-constant')
+
+  const calls = tokenizeSource('Текст = Строка(5); ЧислоПоле = Число(А); ДатаПоле = Дата(Х);')
+  assert.deepEqual(textsOfKind(calls, 0, 'function'), ['Строка', 'Число', 'Дата'])
+
+  const names = tokenizeSource('Строка = "текст";\nДата = \'20240101\';')
+  assert.deepEqual(textsOfKind(names, 0, 'type'), ['Строка'])
+  assert.deepEqual(textsOfKind(names, 1, 'type'), ['Дата'])
 })
 
 test('a query parameter takes the link entry', () => {

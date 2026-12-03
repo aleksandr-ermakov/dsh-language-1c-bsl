@@ -249,15 +249,18 @@ function pushWord(tokens, line, start, end) {
 function classifyWord(line, start, end, word) {
   // After a dot the word is a property or method name, not a language word:
   // `Запрос.Выполнить()` is a call, while `Объект.Выполнить` stays plain.
+  const called = nextIsParen(line, end, line.length)
   if (!afterDot(line, start)) {
     if (KEYWORDS.has(word)) return TOKEN.keyword
     if (CONSTANTS.has(word)) return TOKEN.constant
+    // A conversion is a method call: `Строка(5)`, `Число(А)`, `Дата(Х)` take the
+    // call colour, while the same word without a parenthesis is a type name.
+    if (called) return TOKEN.function
     if (TYPES.has(word)) return TOKEN.type
     if (FUNCTIONS.has(word)) return TOKEN.function
+    return null
   }
-  // A name immediately followed by `(` reads as a call, user-defined or not.
-  if (nextIsParen(line, end, line.length)) return TOKEN.function
-  return null
+  return called ? TOKEN.function : null
 }
 
 /**
