@@ -44,11 +44,12 @@
     "LICENSE",
     "locale/*.json",
     "icon.svg",
-    "docs/palette.png",
     "src",
     "scripts",
     "test",
-    "samples"
+    "samples",
+    "docs/DETAIL.md",
+    "docs/palette.png"
   ],
   "engines": {
     "dsh": ">=0.2.2-rc.5 <0.3.0"
