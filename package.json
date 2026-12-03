@@ -1,0 +1,70 @@
+{
+  "name": "dsh-language-1c-bsl",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Подсветка синтаксиса 1С в DeepSeek Harness: файлы .bsl/.sbsl/.os/.sdbl в боковой панели и блоки кода в чате.",
+  "author": {
+    "name": "Александр Ермаков",
+    "url": "https://github.com/aleksandr-ermakov"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aleksandr-ermakov/dsh-language-1c-bsl.git"
+  },
+  "homepage": "https://github.com/aleksandr-ermakov/dsh-language-1c-bsl#readme",
+  "bugs": {
+    "url": "https://github.com/aleksandr-ermakov/dsh-language-1c-bsl/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "1c",
+    "1c-enterprise",
+    "bsl",
+    "sbsl",
+    "sdbl",
+    "syntax-highlighting"
+  ],
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "locale/*.json",
+    "icon.svg",
+    "docs/palette.png",
+    "src",
+    "scripts",
+    "test",
+    "samples"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "check": "node scripts/build-client.mjs && node --check client.js && node --check index.js && node test/run.js && node test/bundle.js",
+    "test": "node test/run.js && node test/bundle.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

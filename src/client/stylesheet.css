@@ -1,0 +1,246 @@
+/*
+ * dsh-language-1c-bsl - the plugin's own stylesheet.
+ *
+ * Both surfaces are code, so the colours come from the host's syntax palette
+ * (--shiki-token-*, published with the Shiki theme and switched with the
+ * light/dark attribute on body) and the surfaces from the host's Markdown code
+ * block tokens. Every value is a token with a fallback, so a renamed token
+ * degrades the look but never breaks rendering.
+ *
+ * This file is inlined into client.js by scripts/build-client.mjs: it never
+ * passes through a JavaScript template literal, so any character here is safe.
+ */
+
+.lang1c-view {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The source scroller. Positioned, because the document owner drops its
+   line-reveal band into this element and sizes it from a line's offset. */
+.lang1c-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2, var(--dsw-alias-scrollbar-bg-l2));
+}
+
+.lang1c-scroll::-webkit-scrollbar-track {
+  margin: 2px;
+}
+
+.lang1c-pre {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 0 16px;
+  min-width: max-content;
+  /* Ordinary text - names, operators, anything the tokenizer leaves plain -
+     keeps the theme's own foreground. */
+  color: var(--shiki-foreground, var(--dsw-alias-label-primary));
+  font: var(--dsl-code-block-content-font, 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  tab-size: 4;
+}
+
+.lang1c-view[data-wrap='true'] .lang1c-pre {
+  min-width: 100%;
+}
+
+.lang1c-line {
+  display: flex;
+  align-items: flex-start;
+  white-space: pre;
+}
+
+.lang1c-view[data-wrap='true'] .lang1c-line {
+  white-space: pre-wrap;
+}
+
+/* One gutter width for every row, sized from the file's longest line number by
+   the --lang1c-digits property on the renderer. A per-row content width would
+   shift the code column whenever the number of digits changes. */
+.lang1c-number {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: calc(var(--lang1c-digits, 4) * 1ch + 24px);
+  padding: 0 12px 0 0;
+  color: var(--dsw-alias-label-tertiary, #8a8f98);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lang1c-code {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 16px;
+  white-space: inherit;
+}
+
+.lang1c-view[data-wrap='true'] .lang1c-code {
+  overflow-wrap: anywhere;
+}
+
+/* A code fence in Chat: the host's Markdown code card, drawn here because a
+   fence layer replaces the inner block instead of wrapping it. */
+.lang1c-fence {
+  margin: 10px 0;
+  border-radius: 10px;
+  background: var(--dsw-alias-markdown-code-block, rgba(127, 127, 127, 0.08));
+  overflow: hidden;
+}
+
+.lang1c-fence-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 4px 14px;
+  background: var(--dsw-alias-markdown-code-block-banner, transparent);
+}
+
+.lang1c-fence-title {
+  color: var(--dsw-alias-label-secondary, #6b7280);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.lang1c-fence-copy {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, #6b7280);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.lang1c-fence-copy:hover {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.14));
+  color: var(--dsw-alias-label-primary, #111);
+}
+
+.lang1c-fence-copy:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+}
+
+/* A control in the document header row: the same 28px icon button the pane's
+   own controls use, so the viewer's copy action sits in that row as a peer. */
+.lang1c-tool {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  color: var(--dsw-alias-label-secondary);
+  line-height: 1;
+  background: transparent;
+  border: none;
+  border-radius: var(--dsw-radius-sm, 6px);
+  cursor: pointer;
+}
+
+.lang1c-tool svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (hover: hover) {
+  .lang1c-tool:hover {
+    color: var(--dsw-alias-label-primary);
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.lang1c-tool:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 1px;
+}
+
+/* Announcement-only text: kept out of the visual layout, still read out. */
+.lang1c-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lang1c-fence-body {
+  overflow: auto;
+  max-width: 100%;
+}
+
+.lang1c-fence-pre {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 14px;
+  min-width: max-content;
+  /* The same ordinary-text foreground as the document body. */
+  color: var(--shiki-foreground, var(--dsw-alias-label-primary));
+  font: var(--dsl-code-block-content-font, 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  tab-size: 4;
+}
+
+/* Token palette: the Shiki css-variables theme, which the host switches between
+   light and dark by an attribute on body. Fallbacks repeat the light values.
+
+   The three literal kinds stay apart: a number reads as a constant (blue), a
+   string as a string (green), and a date on the string-expression entry, whose
+   shade is the darker green of the palette. */
+.lang1c-t-keyword { color: var(--shiki-token-keyword, #d6336c); }
+.lang1c-t-constant { color: var(--shiki-token-constant, #1c7ed6); }
+
+/* Type names are addresses of types, and in real code they are as often variable
+   names (`Строка = …`, `Дата = …`). Colouring them would put markup on ordinary
+   identifiers, so they keep the plain text colour. */
+.lang1c-t-type { color: var(--shiki-foreground, var(--dsw-alias-label-primary)); }
+
+.lang1c-t-function { color: var(--shiki-token-function, #6741d9); }
+
+/* Compile-time annotations (&НаКлиенте) and preprocessor directives
+   (#Область, #Если) share one colour: both are instructions to the compiler
+   sitting above the code, so the reader should see one kind of marker. */
+.lang1c-t-directive { color: var(--shiki-token-parameter, #e8590c); }
+
+/* A query parameter (&ДатаОтчёта) is an address of a value supplied from
+   outside the query, so it takes the "other" entry rather than the marker
+   colour of a compile-time annotation. */
+.lang1c-t-parameter { color: var(--shiki-token-link, #1971c2); }
+
+.lang1c-t-string { color: var(--shiki-token-string, #2f9e44); }
+.lang1c-t-string-expression { color: var(--shiki-token-string-expression, #2b8a3e); }
+.lang1c-t-comment { color: var(--shiki-token-comment, #868e96); font-style: italic; }
+.lang1c-t-number { color: var(--shiki-token-constant, #1c7ed6); }
+.lang1c-t-date { color: var(--shiki-token-string-expression, #2b8a3e); }
+
+/* A label name is "other" text: an address inside the method, whose category is
+   neither a value nor a control word. */
+.lang1c-t-label { color: var(--shiki-token-link, #1971c2); }
+
+/* Punctuation only: separators, brackets and the colon that closes a label.
+   Operators are not punctuation and stay in the "other" base colour. */
+.lang1c-t-punctuation { color: var(--shiki-token-punctuation, #495057); }
+
+.lang1c-t-query-keyword { color: var(--shiki-token-keyword, #d6336c); font-weight: 600; }

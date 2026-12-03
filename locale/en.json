@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "1C syntax highlighting",
+    "description": "Highlights 1C:Enterprise source (.bsl, .sbsl, .os, .sdbl) where DeepSeek Harness shows it: the Sidebar's document pane opens such a file as highlighted source with line numbers, the wrap toggle and line navigation, and a fenced ```bsl block in Chat is drawn as a 1C code card with a copy action instead of a plain unhighlighted block. Keywords, compile-time annotations (&AtClient), preprocessor directives (#Region), comments, strings with \"\" escapes, multi-line strings, date and number literals and labels are coloured from the theme's own token palette; a string that holds an SDBL query is highlighted as a query. It is a tokenizer, not a language server: there is no completion, navigation or diagnostics, and the built-in code viewer stays available in the viewer menu (the plugin's entry outranks it for these suffixes only). Turning the plugin off returns every file to the plain code viewer and every fence to an unhighlighted block."
+  }
+}

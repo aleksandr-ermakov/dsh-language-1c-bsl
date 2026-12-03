@@ -1,0 +1,13 @@
+# Зависимостей нет; собирается и тестируется локально.
+node_modules/
+.tmp/
+
+# Разбор app.asar и выгрузки исходников DSH — рабочие материалы, не для публикации.
+.inspect/
+docs/research/
+
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
