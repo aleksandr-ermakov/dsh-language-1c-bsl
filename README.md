@@ -14,21 +14,14 @@
 
 Нужен DSH `>= 0.2.2-rc.5 < 0.3.0`; текущий релиз проверен на **DSH 0.2.2-rc.5**.
 
-### Из npm (рекомендуется)
-
-```powershell
-dsh plugin --profile desktop add dsh-language-1c-bsl@0.1.1
-```
-
-Без версии поставится последняя опубликованная. Замените `desktop` на имя
-своего профиля (`web`, `desktop`, …). После установки перезапустите DSH и
-обновите страницу.
-
-### Из GitHub
+### Из GitHub (рекомендуется)
 
 ```powershell
 dsh plugin --profile desktop add "github:aleksandr-ermakov/dsh-language-1c-bsl#v0.1.1"
 ```
+
+Замените `desktop` на имя своего профиля (`web`, `desktop`, …). После установки
+перезапустите DSH и обновите страницу.
 
 Обновление — та же команда с новым тегом.
 
