@@ -14,23 +14,31 @@
 
 Нужен DSH `>= 0.2.2-rc.5 < 0.3.0`; текущий релиз проверен на **DSH 0.2.2-rc.5**.
 
-### Из GitHub (рекомендуется)
+### Из npm (рекомендуется)
 
 ```powershell
-dsh plugin --profile desktop add "github:aleksandr-ermakov/dsh-language-1c-bsl#v0.1.1"
+dsh plugin --profile desktop add dsh-language-1c-bsl@0.1.2
 ```
 
-Замените `desktop` на имя своего профиля (`web`, `desktop`, …). После установки
+Без версии поставится последняя опубликованная:
+[dsh-language-1c-bsl](https://www.npmjs.com/package/dsh-language-1c-bsl). Замените
+`desktop` на имя своего профиля (`web`, `desktop`, …). После установки
 перезапустите DSH и обновите страницу.
+
+### Из GitHub
+
+```powershell
+dsh plugin --profile desktop add "github:aleksandr-ermakov/dsh-language-1c-bsl#v0.1.2"
+```
 
 Обновление — та же команда с новым тегом.
 
 ### Из архива релиза
 
-Скачайте `dsh-language-1c-bsl-0.1.1.tgz` со
-[страницы релиза](https://github.com/aleksandr-ermakov/dsh-language-1c-bsl/releases/tag/v0.1.1)
+Скачайте `dsh-language-1c-bsl-0.1.2.tgz` со
+[страницы релиза](https://github.com/aleksandr-ermakov/dsh-language-1c-bsl/releases/tag/v0.1.2)
 и установите его как локальный файл:
 
 ```powershell
-dsh plugin --profile desktop add "file:C:\Users\<вы>\Downloads\dsh-language-1c-bsl-0.1.1.tgz"
+dsh plugin --profile desktop add "file:C:\Users\<вы>\Downloads\dsh-language-1c-bsl-0.1.2.tgz"
 ```

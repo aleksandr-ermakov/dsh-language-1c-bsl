@@ -1,6 +1,6 @@
 {
   "name": "dsh-language-1c-bsl",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Подсветка синтаксиса 1С в DeepSeek Harness: файлы .bsl/.sbsl/.os/.sdbl в боковой панели и блоки кода в чате.",
   "author": {
     "name": "Александр Ермаков",
