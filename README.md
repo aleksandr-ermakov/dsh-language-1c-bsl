@@ -17,7 +17,7 @@
 ### Из GitHub (рекомендуется)
 
 ```powershell
-dsh plugin --profile desktop add "github:aleksandr-ermakov/dsh-language-1c-bsl#v0.1.0"
+dsh plugin --profile desktop add "github:aleksandr-ermakov/dsh-language-1c-bsl#v0.1.1"
 ```
 
 Замените `desktop` на имя своего профиля (`web`, `desktop`, …). После установки
@@ -27,10 +27,10 @@ dsh plugin --profile desktop add "github:aleksandr-ermakov/dsh-language-1c-bsl#v
 
 ### Из архива релиза
 
-Скачайте `dsh-language-1c-bsl-0.1.0.tgz` со
-[страницы релиза](https://github.com/aleksandr-ermakov/dsh-language-1c-bsl/releases/tag/v0.1.0)
+Скачайте `dsh-language-1c-bsl-0.1.1.tgz` со
+[страницы релиза](https://github.com/aleksandr-ermakov/dsh-language-1c-bsl/releases/tag/v0.1.1)
 и установите его как локальный файл:
 
 ```powershell
-dsh plugin --profile desktop add "file:C:\Users\<вы>\Downloads\dsh-language-1c-bsl-0.1.0.tgz"
+dsh plugin --profile desktop add "file:C:\Users\<вы>\Downloads\dsh-language-1c-bsl-0.1.1.tgz"
 ```
