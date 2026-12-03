@@ -70,11 +70,3 @@ dsh plugin --profile desktop add "github:aleksandr-ermakov/dsh-language-1c-bsl#v
 ```powershell
 dsh plugin --profile desktop add "file:C:\Users\<вы>\Downloads\dsh-language-1c-bsl-0.1.0.tgz"
 ```
-
-### Для разработки (из каталога)
-
-```powershell
-dsh plugin --profile desktop add "link:C:\Users\<вы>\repo\dsh-language-1c-bsl"
-```
-
-или в GUI: **Плагины → Добавить плагин** → указать каталог пакета.
