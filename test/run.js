@@ -119,6 +119,16 @@ test('a slashed string stays a string, not a comment', () => {
   assert.deepEqual(textsOfKind(lines, 0, 'comment'), [])
 })
 
+test('a format string stays one string and Формат is a call', () => {
+  const [line] = tokenizeSource('ЦенаТекстом = Формат(Стоимость, "ЧДЦ=2; ЧН=0,00; ЧРД=,");')
+  const lines = [line]
+  assert.deepEqual(textsOfKind(lines, 0, 'function'), ['Формат'])
+  // Semicolons and equals signs inside the format string are text, not syntax.
+  assert.deepEqual(textsOfKind(lines, 0, 'string'), ['"ЧДЦ=2; ЧН=0,00; ЧРД=,"'])
+  assert.deepEqual(textsOfKind(lines, 0, 'punctuation'), ['(', ',', ')', ';'])
+  assert.deepEqual(textsOfKind(lines, 0, 'query-keyword'), [])
+})
+
 test('a multi-line query string highlights SDBL and closes on the last line', () => {
   const source = [
     'Запрос.Текст = "ВЫБРАТЬ',
@@ -130,9 +140,21 @@ test('a multi-line query string highlights SDBL and closes on the last line', ()
   assert.equal(lines.length, 4)
   assert.deepEqual(textsOfKind(lines, 0, 'query-keyword'), ['ВЫБРАТЬ'])
   assert.deepEqual(textsOfKind(lines, 2, 'query-keyword'), ['ИЗ'])
+  // The quotes that open and close the literal and the `|` continuation markers
+  // are punctuation, not text of the query.
+  assert.deepEqual(textsOfKind(lines, 1, 'punctuation'), ['|'])
+  assert.deepEqual(textsOfKind(lines, 2, 'punctuation'), ['|', '.', '"', ';'])
   // The literal closed, so the next line is ordinary code again.
   assert.deepEqual(textsOfKind(lines, 3, 'constant'), ['Истина'])
   assert.deepEqual(textsOfKind(lines, 3, 'string'), [])
+})
+
+test('an inline single-line query keeps its quotes as punctuation', () => {
+  const [line] = tokenizeSource('Текст = "ВЫБРАТЬ Ссылка ИЗ Справочник.Номенклатура";')
+  const lines = [line]
+  assert.deepEqual(textsOfKind(lines, 0, 'query-keyword'), ['ВЫБРАТЬ', 'ИЗ'])
+  assert.deepEqual(textsOfKind(lines, 0, 'punctuation'), ['"', '.', '"', ';'])
+  assert.deepEqual(textsOfKind(lines, 0, 'string'), [])
 })
 
 test('a non-query string is one token even when it spans lines', () => {

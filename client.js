@@ -461,24 +461,23 @@ function pushNumber(tokens, line, start, length) {
 function pushQuerySpan(tokens, line, start, end, closed) {
   let position = start
 
-  // Continuation lines lead with `|` and whitespace; they belong to the literal.
-  let marker = position
-  while (marker < end && (line[marker] === ' ' || line[marker] === '\t' || line[marker] === '|')) {
-    marker += 1
-  }
-  if (marker > position) {
-    tokens.push({ t: TOKEN.string, s: position, e: marker })
-    position = marker
+  // A continuation line leads with `|` after its indentation, and the literal is
+  // opened and closed by a quote: those three are punctuation, not text of the
+  // query, so they read like the punctuation of the enclosing code.
+  while (position < end && (line[position] === ' ' || line[position] === '\t')) position += 1
+  while (position < end && line[position] === '|') {
+    tokens.push({ t: TOKEN.punctuation, s: position, e: position + 1 })
+    position += 1
   }
   if (line[position] === '"') {
-    tokens.push({ t: TOKEN.string, s: position, e: position + 1 })
+    tokens.push({ t: TOKEN.punctuation, s: position, e: position + 1 })
     position += 1
   }
 
   const bodyEnd = closed && end > position && line[end - 1] === '"' ? end - 1 : end
   pushQueryBody(tokens, line, position, bodyEnd)
 
-  if (bodyEnd < end) tokens.push({ t: TOKEN.string, s: bodyEnd, e: end })
+  if (bodyEnd < end) tokens.push({ t: TOKEN.punctuation, s: bodyEnd, e: end })
 }
 
 /**
