@@ -660,11 +660,14 @@ const CLASS = {
   number: 'lang1c-number',
   code: 'lang1c-code',
   fence: 'lang1c-fence',
-  fenceBar: 'lang1c-fence-bar',
-  fenceTitle: 'lang1c-fence-title',
-  fenceCopy: 'lang1c-fence-copy',
-  fencePre: 'lang1c-fence-pre',
-  fenceBody: 'lang1c-fence-body',
+  bannerWrap: 'lang1c-fence-banner-wrap',
+  header: 'lang1c-fence-header',
+  heading: 'lang1c-fence-heading',
+  language: 'lang1c-fence-language',
+  actions: 'lang1c-fence-actions',
+  action: 'lang1c-fence-action',
+  content: 'lang1c-fence-content',
+  pre: 'lang1c-fence-pre',
   tool: 'lang1c-tool',
   sr: 'lang1c-sr',
 }
@@ -699,7 +702,7 @@ const TOKEN_CLASS = {
  * the CSS out of a template literal means a backtick or `${` in a CSS comment
  * cannot break the generated bundle.
  */
-const STYLESHEET = "/*\n * dsh-language-1c-bsl - the plugin's own stylesheet.\n *\n * Both surfaces are code, so the colours come from the host's syntax palette\n * (--shiki-token-*, published with the Shiki theme and switched with the\n * light/dark attribute on body) and the surfaces from the host's Markdown code\n * block tokens. Every value is a token with a fallback, so a renamed token\n * degrades the look but never breaks rendering.\n *\n * This file is inlined into client.js by scripts/build-client.mjs: it never\n * passes through a JavaScript template literal, so any character here is safe.\n */\n\n.lang1c-view {\n  display: flex;\n  flex: 1 1 auto;\n  flex-direction: column;\n  width: 100%;\n  height: 100%;\n  min-width: 0;\n  min-height: 0;\n}\n\n/* The source scroller. Positioned, because the document owner drops its\n   line-reveal band into this element and sizes it from a line's offset. */\n.lang1c-scroll {\n  position: relative;\n  flex: 1 1 auto;\n  min-width: 0;\n  min-height: 0;\n  overflow: auto;\n  overflow-anchor: none;\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2, var(--dsw-alias-scrollbar-bg-l2));\n}\n\n.lang1c-scroll::-webkit-scrollbar-track {\n  margin: 2px;\n}\n\n.lang1c-pre {\n  box-sizing: border-box;\n  margin: 0;\n  padding: 12px 0 16px;\n  min-width: max-content;\n  /* Ordinary text - names, operators, anything the tokenizer leaves plain -\n     keeps the theme's own foreground. */\n  color: var(--shiki-foreground, var(--dsw-alias-label-primary));\n  font: var(--dsl-code-block-content-font, 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  tab-size: 4;\n}\n\n.lang1c-view[data-wrap='true'] .lang1c-pre {\n  min-width: 100%;\n}\n\n.lang1c-line {\n  display: flex;\n  align-items: flex-start;\n  white-space: pre;\n}\n\n.lang1c-view[data-wrap='true'] .lang1c-line {\n  white-space: pre-wrap;\n}\n\n/* One gutter width for every row, sized from the file's longest line number by\n   the --lang1c-digits property on the renderer. A per-row content width would\n   shift the code column whenever the number of digits changes. */\n.lang1c-number {\n  flex: 0 0 auto;\n  box-sizing: border-box;\n  width: calc(var(--lang1c-digits, 4) * 1ch + 24px);\n  padding: 0 12px 0 0;\n  color: var(--dsw-alias-label-tertiary, #8a8f98);\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n  -webkit-user-select: none;\n}\n\n.lang1c-code {\n  flex: 1 1 auto;\n  min-width: 0;\n  padding-right: 16px;\n  white-space: inherit;\n}\n\n.lang1c-view[data-wrap='true'] .lang1c-code {\n  overflow-wrap: anywhere;\n}\n\n/* A code fence in Chat: the host's Markdown code card, drawn here because a\n   fence layer replaces the inner block instead of wrapping it. */\n.lang1c-fence {\n  margin: 10px 0;\n  border-radius: 10px;\n  background: var(--dsw-alias-markdown-code-block, rgba(127, 127, 127, 0.08));\n  overflow: hidden;\n}\n\n.lang1c-fence-bar {\n  display: flex;\n  gap: 12px;\n  align-items: center;\n  justify-content: space-between;\n  padding: 4px 8px 4px 14px;\n  background: var(--dsw-alias-markdown-code-block-banner, transparent);\n}\n\n.lang1c-fence-title {\n  color: var(--dsw-alias-label-secondary, #6b7280);\n  font-size: 12px;\n  font-weight: 500;\n  letter-spacing: 0.02em;\n}\n\n.lang1c-fence-copy {\n  display: inline-flex;\n  align-items: center;\n  padding: 2px 8px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary, #6b7280);\n  font: inherit;\n  font-size: 12px;\n  line-height: 1.6;\n  cursor: pointer;\n}\n\n.lang1c-fence-copy:hover {\n  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.14));\n  color: var(--dsw-alias-label-primary, #111);\n}\n\n.lang1c-fence-copy:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: 1px;\n}\n\n/* A control in the document header row: the same 28px icon button the pane's\n   own controls use, so the viewer's copy action sits in that row as a peer. */\n.lang1c-tool {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 6px;\n  color: var(--dsw-alias-label-secondary);\n  line-height: 1;\n  background: transparent;\n  border: none;\n  border-radius: var(--dsw-radius-sm, 6px);\n  cursor: pointer;\n}\n\n.lang1c-tool svg {\n  width: 15px;\n  height: 15px;\n}\n\n@media (hover: hover) {\n  .lang1c-tool:hover {\n    color: var(--dsw-alias-label-primary);\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.lang1c-tool:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: 1px;\n}\n\n/* Announcement-only text: kept out of the visual layout, still read out. */\n.lang1c-sr {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: -1px;\n  padding: 0;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n  border: 0;\n}\n\n.lang1c-fence-body {\n  overflow: auto;\n  max-width: 100%;\n}\n\n.lang1c-fence-pre {\n  box-sizing: border-box;\n  margin: 0;\n  padding: 12px 14px;\n  min-width: max-content;\n  /* The same ordinary-text foreground as the document body. */\n  color: var(--shiki-foreground, var(--dsw-alias-label-primary));\n  font: var(--dsl-code-block-content-font, 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\n  tab-size: 4;\n}\n\n/* Token palette: the Shiki css-variables theme, which the host switches between\n   light and dark by an attribute on body. Fallbacks repeat the light values.\n\n   The three literal kinds stay apart: a number reads as a constant (blue), a\n   string as a string (green), and a date on the string-expression entry, whose\n   shade is the darker green of the palette. */\n.lang1c-t-keyword { color: var(--shiki-token-keyword, #d6336c); }\n.lang1c-t-constant { color: var(--shiki-token-constant, #1c7ed6); }\n\n/* Type names are addresses of types, and in real code they are as often variable\n   names (`Строка = …`, `Дата = …`). Colouring them would put markup on ordinary\n   identifiers, so they keep the plain text colour. */\n.lang1c-t-type { color: var(--shiki-foreground, var(--dsw-alias-label-primary)); }\n\n.lang1c-t-function { color: var(--shiki-token-function, #6741d9); }\n\n/* Compile-time annotations (&НаКлиенте) and preprocessor directives\n   (#Область, #Если) share one colour: both are instructions to the compiler\n   sitting above the code, so the reader should see one kind of marker. */\n.lang1c-t-directive { color: var(--shiki-token-parameter, #e8590c); }\n\n/* A query parameter (&ДатаОтчёта) is an address of a value supplied from\n   outside the query, so it takes the \"other\" entry rather than the marker\n   colour of a compile-time annotation. */\n.lang1c-t-parameter { color: var(--shiki-token-link, #1971c2); }\n\n.lang1c-t-string { color: var(--shiki-token-string, #2f9e44); }\n.lang1c-t-string-expression { color: var(--shiki-token-string-expression, #2b8a3e); }\n.lang1c-t-comment { color: var(--shiki-token-comment, #868e96); font-style: italic; }\n.lang1c-t-number { color: var(--shiki-token-constant, #1c7ed6); }\n.lang1c-t-date { color: var(--shiki-token-string-expression, #2b8a3e); }\n\n/* A label name is \"other\" text: an address inside the method, whose category is\n   neither a value nor a control word. */\n.lang1c-t-label { color: var(--shiki-token-link, #1971c2); }\n\n/* Punctuation only: separators, brackets and the colon that closes a label.\n   Operators are not punctuation and stay in the \"other\" base colour. */\n.lang1c-t-punctuation { color: var(--shiki-token-punctuation, #495057); }\n\n.lang1c-t-query-keyword { color: var(--shiki-token-keyword, #d6336c); font-weight: 600; }"
+const STYLESHEET = "/*\r\n * dsh-language-1c-bsl - the plugin's own stylesheet.\r\n *\r\n * Both surfaces are code, so the colours come from the host's syntax palette\r\n * (--shiki-token-*, published with the Shiki theme and switched with the\r\n * light/dark attribute on body) and the surfaces from the host's Markdown code\r\n * block tokens. Every value is a token with a fallback, so a renamed token\r\n * degrades the look but never breaks rendering.\r\n *\r\n * This file is inlined into client.js by scripts/build-client.mjs: it never\r\n * passes through a JavaScript template literal, so any character here is safe.\r\n */\r\n\r\n.lang1c-view {\r\n  display: flex;\r\n  flex: 1 1 auto;\r\n  flex-direction: column;\r\n  width: 100%;\r\n  height: 100%;\r\n  min-width: 0;\r\n  min-height: 0;\r\n}\r\n\r\n/* The source scroller. Positioned, because the document owner drops its\r\n   line-reveal band into this element and sizes it from a line's offset. */\r\n.lang1c-scroll {\r\n  position: relative;\r\n  flex: 1 1 auto;\r\n  min-width: 0;\r\n  min-height: 0;\r\n  overflow: auto;\r\n  overflow-anchor: none;\r\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\r\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2, var(--dsw-alias-scrollbar-bg-l2));\r\n}\r\n\r\n.lang1c-scroll::-webkit-scrollbar-track {\r\n  margin: 2px;\r\n}\r\n\r\n.lang1c-pre {\r\n  box-sizing: border-box;\r\n  margin: 0;\r\n  padding: 12px 0 16px;\r\n  min-width: max-content;\r\n  /* Ordinary text - names, operators, anything the tokenizer leaves plain -\r\n     keeps the theme's own foreground. */\r\n  color: var(--shiki-foreground, var(--dsw-alias-label-primary));\r\n  font: var(--dsl-code-block-content-font, 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);\r\n  tab-size: 4;\r\n}\r\n\r\n.lang1c-view[data-wrap='true'] .lang1c-pre {\r\n  min-width: 100%;\r\n}\r\n\r\n.lang1c-line {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  white-space: pre;\r\n}\r\n\r\n.lang1c-view[data-wrap='true'] .lang1c-line {\r\n  white-space: pre-wrap;\r\n}\r\n\r\n/* One gutter width for every row, sized from the file's longest line number by\r\n   the --lang1c-digits property on the renderer. A per-row content width would\r\n   shift the code column whenever the number of digits changes. */\r\n.lang1c-number {\r\n  flex: 0 0 auto;\r\n  box-sizing: border-box;\r\n  width: calc(var(--lang1c-digits, 4) * 1ch + 24px);\r\n  padding: 0 12px 0 0;\r\n  color: var(--dsw-alias-label-tertiary, #8a8f98);\r\n  text-align: right;\r\n  font-variant-numeric: tabular-nums;\r\n  user-select: none;\r\n  -webkit-user-select: none;\r\n}\r\n\r\n.lang1c-code {\r\n  flex: 1 1 auto;\r\n  min-width: 0;\r\n  padding-right: 16px;\r\n  white-space: inherit;\r\n}\r\n\r\n.lang1c-view[data-wrap='true'] .lang1c-code {\r\n  overflow-wrap: anywhere;\r\n}\r\n\r\n/* A code fence in Chat: the host's own code card, drawn here because a fence\r\n   layer replaces the inner block instead of wrapping it. These rules mirror the\r\n   host's code block and code card; the values come from the variables the host\r\n   declares on its own block element, so both cards stay identical. */\r\n.lang1c-fence {\r\n  --dsl-code-block-banner-background-color: var(--dsw-alias-markdown-code-block-banner);\r\n  --dsl-code-block-border-radius: var(--dsw-radius-lg);\r\n  --dsl-code-block-banner-font: 11px/18px var(--dsw-font-family);\r\n  --dsl-code-block-content-font: var(--dsw-font-markdown-code-block,\r\n    var(--dsh-code-font-size, 11px) / calc(19px + var(--dsh-code-font-delta, 0px)) var(--ds-font-family-code, ui-monospace, monospace));\r\n  --dsl-code-block-background: var(--dsw-alias-markdown-code-block);\r\n  position: relative;\r\n  margin: 16px 0;\r\n  color: var(--dsw-alias-label-primary);\r\n  background: var(--dsl-code-block-background);\r\n  border-radius: var(--dsl-code-block-border-radius);\r\n  font: var(--dsl-code-block-content-font);\r\n}\r\n\r\n.lang1c-fence:not(:last-child) {\r\n  margin-bottom: 11px;\r\n}\r\n\r\n/* The banner sticks above the scrolling code and keeps the page's fill. */\r\n.lang1c-fence-banner-wrap {\r\n  position: sticky;\r\n  top: 0;\r\n  z-index: 6;\r\n  background-color: var(--dsw-alias-bg-base);\r\n  border-top-left-radius: var(--dsl-code-block-border-radius);\r\n  border-top-right-radius: var(--dsl-code-block-border-radius);\r\n}\r\n\r\n.lang1c-fence-header {\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n  gap: 12px;\r\n  padding: 10px 18px 8px 22px;\r\n  background: var(--dsl-code-block-background);\r\n  border-top-left-radius: inherit;\r\n  border-top-right-radius: inherit;\r\n  color: var(--dsw-alias-label-secondary);\r\n  font: 11px/18px var(--dsw-font-family);\r\n}\r\n\r\n.lang1c-fence-heading {\r\n  display: flex;\r\n  align-items: baseline;\r\n  gap: 12px;\r\n  min-width: 0;\r\n}\r\n\r\n.lang1c-fence-language {\r\n  flex: none;\r\n  color: var(--dsw-alias-label-tertiary);\r\n  font-family: var(--ds-font-family-code);\r\n}\r\n\r\n.lang1c-fence-actions {\r\n  display: flex;\r\n  flex: none;\r\n  align-items: center;\r\n  gap: 4px;\r\n}\r\n\r\n.lang1c-fence-action {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 24px;\r\n  height: 24px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: var(--dsw-radius-sm);\r\n  color: var(--dsw-alias-label-secondary);\r\n  background: transparent;\r\n  cursor: pointer;\r\n}\r\n\r\n@media (hover: hover) {\r\n  .lang1c-fence-action:hover {\r\n    background: var(--dsw-alias-interactive-bg-hover);\r\n  }\r\n}\r\n\r\n.lang1c-fence-action:focus-visible {\r\n  outline: 1px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\r\n  outline-offset: 2px;\r\n}\r\n\r\n/* The owner of a code card may turn this stable node into a viewport. */\r\n.lang1c-fence-content {\r\n  display: contents;\r\n}\r\n\r\n/* A control in the document header row: the same 28px icon button the pane's\r\n   own controls use, so the viewer's copy action sits in that row as a peer. */\r\n.lang1c-tool {\r\n  display: inline-flex;\r\n  flex: none;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 28px;\r\n  height: 28px;\r\n  padding: 6px;\r\n  color: var(--dsw-alias-label-secondary);\r\n  line-height: 1;\r\n  background: transparent;\r\n  border: none;\r\n  border-radius: var(--dsw-radius-sm, 6px);\r\n  cursor: pointer;\r\n}\r\n\r\n.lang1c-tool svg {\r\n  width: 15px;\r\n  height: 15px;\r\n}\r\n\r\n@media (hover: hover) {\r\n  .lang1c-tool:hover {\r\n    color: var(--dsw-alias-label-primary);\r\n    background: var(--dsw-alias-interactive-bg-hover);\r\n  }\r\n}\r\n\r\n.lang1c-tool:focus-visible {\r\n  outline: 2px solid var(--dsw-alias-brand-primary);\r\n  outline-offset: 1px;\r\n}\r\n\r\n/* Announcement-only text: kept out of the visual layout, still read out. */\r\n.lang1c-sr {\r\n  position: absolute;\r\n  width: 1px;\r\n  height: 1px;\r\n  margin: -1px;\r\n  padding: 0;\r\n  overflow: hidden;\r\n  clip-path: inset(50%);\r\n  white-space: nowrap;\r\n  border: 0;\r\n}\r\n\r\n/* The code itself: the host's card body — same inset, radius and wrapping. */\r\n.lang1c-fence-pre {\r\n  box-sizing: border-box;\r\n  margin: 0;\r\n  padding: 6px 22px 20px;\r\n  overflow-x: auto;\r\n  color: var(--shiki-foreground, var(--dsw-alias-label-primary));\r\n  font: var(--dsl-code-block-content-font);\r\n  tab-size: 4;\r\n  white-space: pre-wrap;\r\n  word-break: normal;\r\n  overflow-wrap: anywhere;\r\n  background: var(--dsl-code-block-background);\r\n  border-bottom-left-radius: var(--dsl-code-block-border-radius);\r\n  border-bottom-right-radius: var(--dsl-code-block-border-radius);\r\n}\r\n\r\n/* The wrap toggle pins the source columns and lets the block scroll instead. */\r\n.lang1c-fence[data-code-wrap='false'] .lang1c-fence-pre {\r\n  white-space: pre;\r\n  overflow-wrap: normal;\r\n}\r\n\r\n.lang1c-fence-pre code {\r\n  padding: 0;\r\n  background: none;\r\n  font: inherit;\r\n}\r\n\r\n/* Token palette: the Shiki css-variables theme, which the host switches between\r\n   light and dark by an attribute on body. Fallbacks repeat the light values.\r\n\r\n   The three literal kinds stay apart: a number reads as a constant (blue), a\r\n   string as a string (green), and a date on the string-expression entry, whose\r\n   shade is the darker green of the palette. */\r\n.lang1c-t-keyword { color: var(--shiki-token-keyword, #d6336c); }\r\n.lang1c-t-constant { color: var(--shiki-token-constant, #1c7ed6); }\r\n\r\n/* Type names are addresses of types, and in real code they are as often variable\r\n   names (`Строка = …`, `Дата = …`). Colouring them would put markup on ordinary\r\n   identifiers, so they keep the plain text colour. */\r\n.lang1c-t-type { color: var(--shiki-foreground, var(--dsw-alias-label-primary)); }\r\n\r\n.lang1c-t-function { color: var(--shiki-token-function, #6741d9); }\r\n\r\n/* Compile-time annotations (&НаКлиенте) and preprocessor directives\r\n   (#Область, #Если) share one colour: both are instructions to the compiler\r\n   sitting above the code, so the reader should see one kind of marker. */\r\n.lang1c-t-directive { color: var(--shiki-token-parameter, #e8590c); }\r\n\r\n/* A query parameter (&ДатаОтчёта) is an address of a value supplied from\r\n   outside the query, so it takes the \"other\" entry rather than the marker\r\n   colour of a compile-time annotation. */\r\n.lang1c-t-parameter { color: var(--shiki-token-link, #1971c2); }\r\n\r\n.lang1c-t-string { color: var(--shiki-token-string, #2f9e44); }\r\n.lang1c-t-string-expression { color: var(--shiki-token-string-expression, #2b8a3e); }\r\n.lang1c-t-comment { color: var(--shiki-token-comment, #868e96); font-style: italic; }\r\n.lang1c-t-number { color: var(--shiki-token-constant, #1c7ed6); }\r\n.lang1c-t-date { color: var(--shiki-token-string-expression, #2b8a3e); }\r\n\r\n/* A label name is \"other\" text: an address inside the method, whose category is\r\n   neither a value nor a control word. */\r\n.lang1c-t-label { color: var(--shiki-token-link, #1971c2); }\r\n\r\n/* Punctuation only: separators, brackets and the colon that closes a label.\r\n   Operators are not punctuation and stay in the \"other\" base colour. */\r\n.lang1c-t-punctuation { color: var(--shiki-token-punctuation, #495057); }\r\n\r\n.lang1c-t-query-keyword { color: var(--shiki-token-keyword, #d6336c); font-weight: 600; }"
 
 /**
  * Add the plugin stylesheet to the page.
@@ -754,22 +757,21 @@ function renderTokens(line, tokens, keyPrefix) {
 }
 
 /**
- * Render a whole source block as one `<pre>`, as a Chat fence shows it.
+ * Render a source block as `<code>` children, the way the host's code block
+ * draws its lines: one `<span class="line">` per source line, joined by
+ * newlines, so the DOM shape matches a Shiki block.
  * @param lines - tokenized source lines.
- * @returns the `<pre>` element holding every line and its newlines.
+ * @returns the `<code>` children holding every line and its newlines.
  */
-function renderCodeBlock(lines) {
+function renderCodeLines(lines) {
   const children = []
   for (let index = 0; index < lines.length; index += 1) {
     if (index > 0) children.push('\n')
     const parts = renderTokens(lines[index].text, lines[index].tokens, 'l' + index)
-    if (typeof parts === 'string') {
-      children.push(parts)
-      continue
-    }
-    for (let part = 0; part < parts.length; part += 1) children.push(parts[part])
+    const lineChildren = typeof parts === 'string' ? [parts] : parts
+    children.push(h('span', { key: 'line' + index, className: 'line' }, lineChildren))
   }
-  return h('pre', { className: CLASS.fencePre }, children)
+  return children
 }
 
 /* ---- src/client/document-body.js ---- */
@@ -968,13 +970,14 @@ function CheckIcon() {
  * The fence slot is a layer chain around one Markdown code fence. A layer that
  * returns its own element replaces the inner block, which is how the host draws
  * math and diffs; this layer does the same for `bsl`, `sbsl`, `1c`, `os`,
- * `sdbl` and their spellings, and returns the untouched `children` for every
- * other language so other layers keep working.
+ * `sdbl`, their query spellings and their diff spellings, and returns the
+ * untouched `children` for every other language so other layers keep working.
  *
- * The card mirrors a host code block — a title bar naming the language with the
- * copy action over a scrollable body — using the Markdown code-block tokens. The
- * copy action is withheld while the fence is still streaming, because a copy
- * then would silently hand over half the code.
+ * The card reproduces the host's own code card: the same block/banner/content
+ * structure, the same typography and colours (declared in `stylesheet.css` from
+ * the host's variables), the language word as written, and the two icon actions
+ * of the host toolbar — wrap toggle and copy — with the host's glyph geometry.
+ * No Harness package is imported: the markup and artwork are copied.
  */
 
 
@@ -988,61 +991,83 @@ function CheckIcon() {
 function BslFence(props) {
   const language = props.lang
   const code = props.code === undefined || props.code === null ? '' : String(props.code)
-  const streaming = props.streaming === true
   const ours = isOneCLanguage(language)
   // A ```sdbl block is a whole query, not a module with a query in a string.
   const query = isQueryLanguage(language)
   const lines = useMemo(function tokenize() {
     return ours ? tokenizeSource(code, { query }) : null
   }, [ours, query, code])
-  const [status, setStatus] = useState('idle')
+  const [copied, setCopied] = useState(false)
+  const [wrapped, setWrapped] = useState(true)
 
-  useEffect(function resetStatus() {
-    if (status === 'idle') return undefined
-    const timer = setTimeout(function forget() { setStatus('idle') }, 1600)
+  useEffect(function resetCopied() {
+    if (!copied) return undefined
+    const timer = setTimeout(function forget() { setCopied(false) }, 1000)
     return function clear() { clearTimeout(timer) }
-  }, [status])
+  }, [copied])
 
   const copy = useCallback(function onCopy() {
+    if (copied) return
     const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard
-    if (clipboard === undefined || clipboard === null || typeof clipboard.writeText !== 'function') {
-      setStatus('failed')
-      return
-    }
+    if (clipboard === undefined || clipboard === null || typeof clipboard.writeText !== 'function') return
     const result = clipboard.writeText(code)
     if (result !== undefined && typeof result.then === 'function') {
-      result.then(function done() { setStatus('copied') }, function failed() { setStatus('failed') })
+      result.then(function done() { setCopied(true) }, function failed() { /* no clipboard permission */ })
     }
-  }, [code])
+  }, [code, copied])
+
+  const toggleWrap = useCallback(function onWrap() {
+    setWrapped(function flip(value) { return !value })
+  }, [])
 
   if (!ours || lines === null) return props.children === undefined ? null : props.children
 
   const t = typeof props.t === 'function' ? props.t : fallbackLabel
-  const label = status === 'copied' ? t('copied') : status === 'failed' ? t('copyFailed') : t('copy')
-  return h('div', { className: CLASS.fence, 'data-lang1c': 'fence' },
-    h('div', { className: CLASS.fenceBar },
-      h('span', { className: CLASS.fenceTitle }, languageLabel(language, t)),
-      streaming
-        ? null
-        : h('button', {
+  const copyLabel = copied ? t('copied') : t('copy')
+  const wrapAction = wrapped ? t('unwrap') : t('wrap')
+  return h('div', {
+    className: CLASS.fence,
+    'data-lang1c': 'fence',
+    'data-code-wrap': wrapped ? 'true' : 'false',
+  },
+  h('div', { className: CLASS.bannerWrap },
+    h('div', { className: CLASS.header, 'data-code-block-banner': '' },
+      h('div', { className: CLASS.heading },
+        h('span', { className: CLASS.language }, languageLabel(language, t))),
+      h('div', { className: CLASS.actions },
+        h('button', {
           type: 'button',
-          className: CLASS.fenceCopy,
+          className: CLASS.action,
+          'aria-label': wrapAction,
+          'aria-pressed': wrapped,
+          title: wrapAction,
+          onClick: toggleWrap,
+        }, wrapped ? h(IconNowrap) : h(IconWrap)),
+        h('button', {
+          type: 'button',
+          className: CLASS.action,
+          'aria-label': copyLabel,
+          title: copyLabel,
           onClick: copy,
-          title: label,
-          'aria-live': 'polite',
-        }, label)),
-    h('div', { className: CLASS.fenceBody }, renderCodeBlock(lines)))
+        }, copied ? h(IconCheck) : h(IconCopy))))),
+  h('div', { className: CLASS.content, 'data-code-block-content': '' },
+    h('pre', {
+      className: CLASS.pre,
+      style: { backgroundColor: 'var(--shiki-background)', color: 'var(--shiki-foreground)' },
+      tabIndex: 0,
+    }, h('code', null, renderCodeLines(lines)))))
 }
 
 /**
- * Name the block by the language the author wrote, as a host code block does.
+ * Name the block by the language the author wrote, as a host code block does:
+ * the word stays in its own case.
  * @param language - the fence's language word.
  * @param t - locale reader, used when the fence names no language at all.
  * @returns the title bar label.
  */
 function languageLabel(language, t) {
   const word = String(language === undefined || language === null ? '' : language).trim()
-  return word === '' ? t('fenceTitle') : word.toUpperCase()
+  return word === '' ? t('fenceTitle') : word
 }
 
 /**
@@ -1052,6 +1077,55 @@ function languageLabel(language, t) {
  */
 function fallbackLabel(key) {
   return key
+}
+
+/** Host glyph `wrap-fill`: wrapping on, a line turning back. */
+function IconWrap() {
+  return h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+    h('path', { d: 'M10.9999 8C10.9999 6.89543 10.1046 6 9 6H4.5V5H9C10.6568 5 11.9999 6.34315 11.9999 8C11.9999 9.65685 10.6568 11 9 11H6.20703L6.85351 11.6465L6.14648 12.3535L4.64652 10.8536C4.45126 10.6583 4.45126 10.3417 4.64652 10.1464L6.14648 8.64648L6.85351 9.35352L6.20703 10H9C10.1046 10 10.9999 9.10457 10.9999 8Z', fill: 'currentColor' }),
+    h('path', { d: 'M2 15H1V1H2V15Z', fill: 'currentColor' }),
+    h('path', { d: 'M15 15H14V1H15V15Z', fill: 'currentColor' }))
+}
+
+/** Host glyph `nowrap-fill`: wrapping off, the line runs straight. */
+function IconNowrap() {
+  return h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
+    h('path', { d: 'M2 15H1V1H2V15Z', fill: 'currentColor' }),
+    h('path', { d: 'M12.3535 7.64645C12.5487 7.84171 12.5487 8.15829 12.3535 8.35355L9.85352 10.8535L9.14648 10.1465L10.793 8.5H3.5V7.5H10.793L9.14648 5.85352L9.85352 5.14648L12.3535 7.64645Z', fill: 'currentColor' }),
+    h('path', { d: 'M15 15H14V1H15V15Z', fill: 'currentColor' }))
+}
+
+/** Host glyph `copy-outline`. */
+function IconCopy() {
+  return h('svg', {
+    width: 14,
+    height: 14,
+    viewBox: '0 0 16 16',
+    fill: 'none',
+    'stroke-width': 1,
+    'aria-hidden': 'true',
+  },
+  h('rect', { x: 1.52075, y: 4.07373, width: 10.3932, height: 10.3932, rx: 2, stroke: 'currentColor' }),
+  h('path', {
+    d: 'M11.9792 1.53296C13.36 1.53296 14.4792 2.65225 14.4792 4.03296V9.42847C14.4792 10.3756 13.9521 11.1987 13.1755 11.6228V10.3298C13.3652 10.0787 13.4792 9.7674 13.4792 9.42847V4.03296C13.4792 3.20453 12.8077 2.53296 11.9792 2.53296H6.58374C6.27966 2.53301 5.99684 2.6235 5.7605 2.77905H4.42358C4.85652 2.03463 5.66056 1.53304 6.58374 1.53296H11.9792Z',
+    fill: 'currentColor',
+  }))
+}
+
+/** Host glyph `check-outline`, shown for a moment after a copy. */
+function IconCheck() {
+  return h('svg', {
+    width: 14,
+    height: 14,
+    viewBox: '0 0 16 16',
+    fill: 'none',
+    'stroke-width': 1,
+    'aria-hidden': 'true',
+  },
+  h('path', {
+    d: 'M2.25 8.5L5.49732 11.7473C5.90519 12.1552 6.57263 12.1344 6.95426 11.7018L13.75 4',
+    stroke: 'currentColor',
+  }))
 }
 
 /* ---- src/client/locales.js ---- */
@@ -1075,6 +1149,8 @@ const EN = {
   'copied': 'Copied',
   'copyFailed': 'Copy failed',
   'copyFile': 'Copy file',
+  'wrap': 'Wrap lines',
+  'unwrap': 'Do not wrap lines',
 }
 
 /** Russian dictionary. */
@@ -1086,6 +1162,8 @@ const RU = {
   'copied': 'Скопировано',
   'copyFailed': 'Не удалось скопировать',
   'copyFile': 'Копировать файл',
+  'wrap': 'Переносить строки',
+  'unwrap': 'Не переносить строки',
 }
 
 /* ---- src/client/plugin.js ---- */

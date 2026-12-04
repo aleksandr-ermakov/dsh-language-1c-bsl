@@ -6,7 +6,7 @@
  * strings, so an uncolourized operator, dot or identifier costs one text node
  * instead of a styled element.
  */
-import { CLASS, TOKEN_CLASS } from './style.js'
+import { TOKEN_CLASS } from './style.js'
 
 /**
  * Render one tokenized line's children.
@@ -34,20 +34,19 @@ export function renderTokens(line, tokens, keyPrefix) {
 }
 
 /**
- * Render a whole source block as one `<pre>`, as a Chat fence shows it.
+ * Render a source block as `<code>` children, the way the host's code block
+ * draws its lines: one `<span class="line">` per source line, joined by
+ * newlines, so the DOM shape matches a Shiki block.
  * @param lines - tokenized source lines.
- * @returns the `<pre>` element holding every line and its newlines.
+ * @returns the `<code>` children holding every line and its newlines.
  */
-export function renderCodeBlock(lines) {
+export function renderCodeLines(lines) {
   const children = []
   for (let index = 0; index < lines.length; index += 1) {
     if (index > 0) children.push('\n')
     const parts = renderTokens(lines[index].text, lines[index].tokens, 'l' + index)
-    if (typeof parts === 'string') {
-      children.push(parts)
-      continue
-    }
-    for (let part = 0; part < parts.length; part += 1) children.push(parts[part])
+    const lineChildren = typeof parts === 'string' ? [parts] : parts
+    children.push(h('span', { key: 'line' + index, className: 'line' }, lineChildren))
   }
-  return h('pre', { className: CLASS.fencePre }, children)
+  return children
 }

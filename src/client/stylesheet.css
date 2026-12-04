@@ -90,53 +90,100 @@
   overflow-wrap: anywhere;
 }
 
-/* A code fence in Chat: the host's Markdown code card, drawn here because a
-   fence layer replaces the inner block instead of wrapping it. */
+/* A code fence in Chat: the host's own code card, drawn here because a fence
+   layer replaces the inner block instead of wrapping it. These rules mirror the
+   host's code block and code card; the values come from the variables the host
+   declares on its own block element, so both cards stay identical. */
 .lang1c-fence {
-  margin: 10px 0;
-  border-radius: 10px;
-  background: var(--dsw-alias-markdown-code-block, rgba(127, 127, 127, 0.08));
-  overflow: hidden;
+  --dsl-code-block-banner-background-color: var(--dsw-alias-markdown-code-block-banner);
+  --dsl-code-block-border-radius: var(--dsw-radius-lg);
+  --dsl-code-block-banner-font: 11px/18px var(--dsw-font-family);
+  --dsl-code-block-content-font: var(--dsw-font-markdown-code-block,
+    var(--dsh-code-font-size, 11px) / calc(19px + var(--dsh-code-font-delta, 0px)) var(--ds-font-family-code, ui-monospace, monospace));
+  --dsl-code-block-background: var(--dsw-alias-markdown-code-block);
+  position: relative;
+  margin: 16px 0;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsl-code-block-background);
+  border-radius: var(--dsl-code-block-border-radius);
+  font: var(--dsl-code-block-content-font);
 }
 
-.lang1c-fence-bar {
+.lang1c-fence:not(:last-child) {
+  margin-bottom: 11px;
+}
+
+/* The banner sticks above the scrolling code and keeps the page's fill. */
+.lang1c-fence-banner-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background-color: var(--dsw-alias-bg-base);
+  border-top-left-radius: var(--dsl-code-block-border-radius);
+  border-top-right-radius: var(--dsl-code-block-border-radius);
+}
+
+.lang1c-fence-header {
   display: flex;
-  gap: 12px;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 8px 4px 14px;
-  background: var(--dsw-alias-markdown-code-block-banner, transparent);
+  gap: 12px;
+  padding: 10px 18px 8px 22px;
+  background: var(--dsl-code-block-background);
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  color: var(--dsw-alias-label-secondary);
+  font: 11px/18px var(--dsw-font-family);
 }
 
-.lang1c-fence-title {
-  color: var(--dsw-alias-label-secondary, #6b7280);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+.lang1c-fence-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
 }
 
-.lang1c-fence-copy {
+.lang1c-fence-language {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  font-family: var(--ds-font-family-code);
+}
+
+.lang1c-fence-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.lang1c-fence-action {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--dsw-radius-sm);
+  color: var(--dsw-alias-label-secondary);
   background: transparent;
-  color: var(--dsw-alias-label-secondary, #6b7280);
-  font: inherit;
-  font-size: 12px;
-  line-height: 1.6;
   cursor: pointer;
 }
 
-.lang1c-fence-copy:hover {
-  background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.14));
-  color: var(--dsw-alias-label-primary, #111);
+@media (hover: hover) {
+  .lang1c-fence-action:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
 }
 
-.lang1c-fence-copy:focus-visible {
-  outline: 2px solid var(--dsw-alias-brand-primary);
-  outline-offset: 1px;
+.lang1c-fence-action:focus-visible {
+  outline: 1px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+/* The owner of a code card may turn this stable node into a viewport. */
+.lang1c-fence-content {
+  display: contents;
 }
 
 /* A control in the document header row: the same 28px icon button the pane's
@@ -187,20 +234,33 @@
   border: 0;
 }
 
-.lang1c-fence-body {
-  overflow: auto;
-  max-width: 100%;
-}
-
+/* The code itself: the host's card body — same inset, radius and wrapping. */
 .lang1c-fence-pre {
   box-sizing: border-box;
   margin: 0;
-  padding: 12px 14px;
-  min-width: max-content;
-  /* The same ordinary-text foreground as the document body. */
+  padding: 6px 22px 20px;
+  overflow-x: auto;
   color: var(--shiki-foreground, var(--dsw-alias-label-primary));
-  font: var(--dsl-code-block-content-font, 13px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font: var(--dsl-code-block-content-font);
   tab-size: 4;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  background: var(--dsl-code-block-background);
+  border-bottom-left-radius: var(--dsl-code-block-border-radius);
+  border-bottom-right-radius: var(--dsl-code-block-border-radius);
+}
+
+/* The wrap toggle pins the source columns and lets the block scroll instead. */
+.lang1c-fence[data-code-wrap='false'] .lang1c-fence-pre {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.lang1c-fence-pre code {
+  padding: 0;
+  background: none;
+  font: inherit;
 }
 
 /* Token palette: the Shiki css-variables theme, which the host switches between

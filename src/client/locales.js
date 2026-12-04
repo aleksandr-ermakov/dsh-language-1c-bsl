@@ -18,6 +18,8 @@ export const EN = {
   'copied': 'Copied',
   'copyFailed': 'Copy failed',
   'copyFile': 'Copy file',
+  'wrap': 'Wrap lines',
+  'unwrap': 'Do not wrap lines',
 }
 
 /** Russian dictionary. */
@@ -29,4 +31,6 @@ export const RU = {
   'copied': 'Скопировано',
   'copyFailed': 'Не удалось скопировать',
   'copyFile': 'Копировать файл',
+  'wrap': 'Переносить строки',
+  'unwrap': 'Не переносить строки',
 }

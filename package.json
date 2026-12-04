@@ -1,6 +1,6 @@
 {
   "name": "dsh-language-1c-bsl",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Подсветка синтаксиса 1С в DeepSeek Harness: файлы .bsl/.sbsl/.os/.sdbl в боковой панели и блоки кода в чате.",
   "author": {
     "name": "Александр Ермаков",
@@ -56,6 +56,7 @@
   "scripts": {
     "build": "node scripts/build-client.mjs",
     "check": "node scripts/build-client.mjs && node --check client.js && node --check index.js && node test/run.js && node test/bundle.js",
+    "check:host-card": "node scripts/check-host-card.mjs",
     "test": "node test/run.js && node test/bundle.js"
   },
   "dsh": {

@@ -62,7 +62,9 @@ function createReact() {
       if (!(index in instance.states)) {
         instance.states[index] = typeof initial === 'function' ? initial() : initial
       }
-      return [instance.states[index], function set(value) { instance.states[index] = value }]
+      return [instance.states[index], function set(value) {
+        instance.states[index] = typeof value === 'function' ? value(instance.states[index]) : value
+      }]
     },
   }
   /**
@@ -434,7 +436,7 @@ await check('the document body declines byte content instead of rendering it', (
   assert.equal(tree, null)
 })
 
-await check('a 1C fence renders a card named by its language, with a copy action', () => {
+await check('a 1C fence reproduces the host card: language as written and two icon actions', () => {
   const tree = record.fence.component({
     lang: 'bsl',
     code: 'Если Истина Тогда\n\tСообщить("да");\nКонецЕсли',
@@ -442,44 +444,66 @@ await check('a 1C fence renders a card named by its language, with a copy action
     t: key => key,
   })
   assert.equal(tree.props['data-lang1c'], 'fence')
-  const text = textOf(tree)
-  assert.ok(text.includes('BSL'), 'the card does not name the language: ' + text)
-  assert.ok(text.includes('copy'), 'no copy action: ' + text)
-  assert.ok(text.includes('Сообщить'), 'the source is missing from the card: ' + text)
+  assert.equal(tree.props['data-code-wrap'], 'true')
+  const language = findAll(tree, entry => entry.props.className === 'lang1c-fence-language')[0]
+  assert.equal(textOf(language), 'bsl', 'the language must keep the case the author wrote')
+  const actions = findAll(tree, entry => entry.props.className === 'lang1c-fence-action')
+  assert.equal(actions.length, 2, 'the toolbar carries the wrap toggle and the copy action')
+  assert.equal(actions[0].props['aria-label'], 'unwrap')
+  assert.equal(actions[0].props['aria-pressed'], true)
+  assert.equal(actions[1].props['aria-label'], 'copy')
+  const pre = findAll(tree, entry => entry.type === 'pre')[0]
+  assert.equal(pre.props.tabIndex, 0)
+  assert.equal(pre.props.className, 'lang1c-fence-pre')
   const keywords = findAll(tree, entry => entry.props.className === 'lang1c-t-keyword')
   assert.deepEqual(keywords.map(keyword => textOf(keyword)), ['Если', 'Тогда', 'КонецЕсли'])
 })
 
+await check('the wrap toggle pins the source columns and comes back', async () => {
+  const mounted = mount(record.fence.component, { lang: 'bsl', code: 'А = 1;', streaming: false, t: key => key })
+  const toggle = findAll(mounted.tree, entry => entry.props.className === 'lang1c-fence-action')[0]
+  toggle.props.onClick()
+  const unwrapped = mounted.redraw()
+  assert.equal(unwrapped.props['data-code-wrap'], 'false')
+  const back = findAll(unwrapped, entry => entry.props.className === 'lang1c-fence-action')[0]
+  assert.equal(back.props['aria-label'], 'wrap')
+  assert.equal(back.props['aria-pressed'], false)
+  back.props.onClick()
+  assert.equal(mounted.redraw().props['data-code-wrap'], 'true')
+})
+
 await check('a query fence is named by its language and read as SDBL', () => {
   const tree = record.fence.component({ lang: 'sdbl', code: 'ВЫБРАТЬ 1 КАК Год', streaming: false, t: key => key })
-  assert.ok(textOf(tree).includes('SDBL'), textOf(tree))
+  const language = findAll(tree, entry => entry.props.className === 'lang1c-fence-language')[0]
+  assert.equal(textOf(language), 'sdbl')
   const words = findAll(tree, entry => entry.props.className === 'lang1c-t-query-keyword')
   assert.deepEqual(words.map(entry => textOf(entry)), ['ВЫБРАТЬ', 'КАК'])
 })
 
-await check('a streaming fence withholds the copy action', () => {
+await check('the toolbar is the same while the fence streams', () => {
   const tree = record.fence.component({ lang: 'bsl', code: 'Если Истина', streaming: true, t: key => key })
-  const buttons = findAll(tree, entry => entry.props.className === 'lang1c-fence-copy')
-  assert.equal(buttons.length, 0, 'half-written code must not be offerable to the clipboard')
+  const actions = findAll(tree, entry => entry.props.className === 'lang1c-fence-action')
+  assert.equal(actions.length, 2, 'the host keeps both controls while streaming')
 })
 
 await check('the chat copy action reports success and failure', async () => {
   clipboardMode = 'ok'
   const mounted = mount(record.fence.component, { lang: 'bsl', code: 'А = 1;', streaming: false, t: key => key })
-  const button = findAll(mounted.tree, entry => entry.props.className === 'lang1c-fence-copy')[0]
-  assert.equal(textOf(button), 'copy')
+  const button = findAll(mounted.tree, entry => entry.props.className === 'lang1c-fence-action')[1]
+  assert.equal(button.props['aria-label'], 'copy')
   button.props.onClick()
   await Promise.resolve()
-  const copied = findAll(mounted.redraw(), entry => entry.props.className === 'lang1c-fence-copy')[0]
-  assert.equal(textOf(copied), 'copied')
+  const copied = findAll(mounted.redraw(), entry => entry.props.className === 'lang1c-fence-action')[1]
+  assert.equal(copied.props['aria-label'], 'copied')
 
   clipboardMode = 'deny'
   const failing = mount(record.fence.component, { lang: 'bsl', code: 'А = 1;', streaming: false, t: key => key })
-  const failButton = findAll(failing.tree, entry => entry.props.className === 'lang1c-fence-copy')[0]
+  const failButton = findAll(failing.tree, entry => entry.props.className === 'lang1c-fence-action')[1]
   failButton.props.onClick()
   await Promise.resolve()
-  const failed = findAll(failing.redraw(), entry => entry.props.className === 'lang1c-fence-copy')[0]
-  assert.equal(textOf(failed), 'copyFailed')
+  // The host says nothing on a refused clipboard: the label stays idle.
+  const failed = findAll(failing.redraw(), entry => entry.props.className === 'lang1c-fence-action')[1]
+  assert.equal(failed.props['aria-label'], 'copy')
   clipboardMode = 'ok'
 })
 
