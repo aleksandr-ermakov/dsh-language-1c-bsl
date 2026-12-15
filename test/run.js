@@ -382,5 +382,69 @@ test('query fence languages are separated from module ones', () => {
   }
 })
 
+/**
+ * Compare two semantic versions, prerelease identifiers included.
+ * @param left - semantic version text.
+ * @param right - semantic version text.
+ * @returns negative, zero or positive, following semver precedence.
+ */
+function compareSemver(left, right) {
+  const parse = text => {
+    const [core, pre] = text.split('-')
+    return { core: core.split('.').map(Number), pre: pre === undefined ? [] : pre.split('.') }
+  }
+  const a = parse(left)
+  const b = parse(right)
+  for (let index = 0; index < 3; index += 1) {
+    if (a.core[index] !== b.core[index]) return a.core[index] < b.core[index] ? -1 : 1
+  }
+  if (a.pre.length === 0 && b.pre.length === 0) return 0
+  if (a.pre.length === 0) return 1
+  if (b.pre.length === 0) return -1
+  for (let index = 0; index < Math.max(a.pre.length, b.pre.length); index += 1) {
+    if (a.pre[index] === undefined) return -1
+    if (b.pre[index] === undefined) return 1
+    const an = /^\d+$/.test(a.pre[index]) ? Number(a.pre[index]) : a.pre[index]
+    const bn = /^\d+$/.test(b.pre[index]) ? Number(b.pre[index]) : b.pre[index]
+    if (an === bn) continue
+    if (typeof an === 'number' && typeof bn === 'number') return an < bn ? -1 : 1
+    if (typeof an === 'number') return -1
+    if (typeof bn === 'number') return 1
+    return an < bn ? -1 : 1
+  }
+  return 0
+}
+
+/**
+ * Evaluate a space-separated comparator range, the way DSH matches engines.dsh.
+ * @param version - semantic version text.
+ * @param range - comparator range, such as `>=0.2.2-rc.5 <0.4.0`.
+ * @returns whether the version satisfies every comparator.
+ */
+function satisfies(version, range) {
+  return range.split(/\s+/).filter(Boolean).every(part => {
+    const match = /^(>=|<=|>|<|=)?(.+)$/.exec(part)
+    assert.ok(match !== null, 'unsupported range token: ' + part)
+    const order = compareSemver(version, match[2])
+    switch (match[1]) {
+      case '>=': return order >= 0
+      case '>': return order > 0
+      case '<=': return order <= 0
+      case '<': return order < 0
+      default: return order === 0
+    }
+  })
+}
+
+test('the manifest admits the current DSH and keeps the previous release', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  const range = manifest.engines.dsh
+  assert.equal(typeof range, 'string')
+  assert.equal(satisfies('0.2.2-rc.5', range), true, 'the previous release stays supported: ' + range)
+  assert.equal(satisfies('0.3.0-rc.2', range), true, 'the current release is supported: ' + range)
+  assert.equal(satisfies('0.4.0', range), false, 'the next minor is not promised: ' + range)
+  assert.equal(satisfies('0.2.2-alpha.2', range), false, 'an older prerelease is not supported: ' + range)
+})
+
 run()
 

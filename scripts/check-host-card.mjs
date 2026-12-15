@@ -14,6 +14,11 @@
  * carry them. No Harness package is imported and no toolchain is required: the
  * tarball is unpacked in memory.
  *
+ * The source layout of the package changed across DSH releases: 0.3.x ships the
+ * browser sources under `src/client/`, while the previous release keeps them
+ * directly under `src/`. Both layouts are read, so the check still verifies the
+ * older release the plugin supports (pass `--version 0.2.2-rc.5`).
+ *
  * Usage: node scripts/check-host-card.mjs [--version <v>] [--tarball <file>]
  * Exit codes: 0 match, 1 drift, 2 the host package could not be read.
  */
@@ -23,7 +28,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** The primitives release this plugin's card was copied from. */
-const HOST_PRIMITIVES_VERSION = '0.2.2-rc.5'
+const HOST_PRIMITIVES_VERSION = '0.3.0-rc.2'
 
 /** Registry location of one primitives release. */
 const REGISTRY = 'https://registry.npmjs.org/@deepseek-ai/dsh-client-ui-primitives/-/dsh-client-ui-primitives-'
@@ -76,14 +81,30 @@ function escapeRegex(text) {
 }
 
 /**
- * Collect the SVG path data of one glyph entry in the host artwork.
+ * Find the package-relative root of the browser sources.
+ *
+ * 0.3.x moved them under `src/client/`; the previous release keeps them under
+ * `src/`. The first layout that holds CodeCard is the root for this package.
+ * @param files - archived file contents by path.
+ * @returns the prefix ending in `/`, with the sources below it.
+ */
+function sourceRootOf(files) {
+  for (const prefix of ['package/src/client/', 'package/src/']) {
+    if (files.has(prefix + 'CodeCard.module.css')) return prefix
+  }
+  throw new Error('the package ships neither package/src/client/CodeCard.module.css nor package/src/CodeCard.module.css')
+}
+
+/**
+ * Read one glyph entry of the host artwork, the way the package writes it: one
+ * line per glyph, holding its SVG markup.
  * @param artwork - artwork source text.
  * @param glyph - glyph key, such as `wrap-fill`.
- * @returns every `d` attribute value of that entry.
+ * @returns the path data strings and whether the strokes keep their width at any size.
  */
-function glyphPaths(artwork, glyph) {
+function glyphEntry(artwork, glyph) {
   const start = artwork.indexOf("'" + glyph + "':")
-  if (start === -1) return []
+  if (start === -1) return { paths: [], unscaledStroke: false }
   // Every artwork entry is one line; take that line, not the next quote, which
   // would be the opening quote of the entry's own SVG string.
   const lineStart = artwork.lastIndexOf('\n', start) + 1
@@ -91,7 +112,7 @@ function glyphPaths(artwork, glyph) {
   const entry = artwork.slice(lineStart, lineEnd === -1 ? artwork.length : lineEnd)
   const paths = []
   for (const match of entry.matchAll(/\sd="([^"]+)"/g)) paths.push(match[1])
-  return paths
+  return { paths, unscaledStroke: entry.includes('vector-effect="non-scaling-stroke"') }
 }
 
 /**
@@ -132,15 +153,16 @@ async function loadHostSources(version, tarballPath) {
     tarball = Buffer.from(await response.arrayBuffer())
   }
   const files = untarGzip(tarball)
+  const prefix = sourceRootOf(files)
   const text = path => {
-    const content = files.get(path)
-    if (content === undefined) throw new Error('package does not contain ' + path)
+    const content = files.get(prefix + path)
+    if (content === undefined) throw new Error('package does not contain ' + prefix + path)
     return content.toString('utf8')
   }
   return {
-    card: text('package/src/CodeCard.module.css'),
-    block: text('package/src/markdown/CodeBlock.module.css'),
-    artwork: text('package/src/icons/artwork.ts'),
+    card: text('CodeCard.module.css'),
+    block: text('markdown/CodeBlock.module.css'),
+    artwork: text('icons/artwork.ts'),
   }
 }
 
@@ -194,11 +216,17 @@ async function main() {
   expectInside(report, 'code padding', ours, declarationOf(host.block, '.card :where(pre)', 'padding'))
   expectInside(report, 'code wrapping', ours, declarationOf(host.block, '.block :where(pre)', 'white-space'))
   expectInside(report, 'code overflow wrap', ours, declarationOf(host.block, '.card :where(pre)', 'overflow-wrap'))
-  // Icon geometry.
+  // Icon geometry: the same path data, and the 0.3.x stroke scaling when the
+  // host glyph keeps `vector-effect="non-scaling-stroke"`. A release whose glyph
+  // does not declare it needs nothing from our copy — that keeps the check
+  // usable against the previous release.
   for (const glyph of ['wrap-fill', 'nowrap-fill', 'copy-outline', 'check-outline']) {
-    const paths = glyphPaths(host.artwork, glyph)
-    if (paths.length === 0) report.push('icon ' + glyph + ': no artwork found in the host package')
-    for (const path of paths) expectInside(report, 'icon ' + glyph, fence, path)
+    const entry = glyphEntry(host.artwork, glyph)
+    if (entry.paths.length === 0) report.push('icon ' + glyph + ': no artwork found in the host package')
+    for (const path of entry.paths) expectInside(report, 'icon ' + glyph, fence, path)
+    if (entry.unscaledStroke) {
+      expectInside(report, 'icon ' + glyph + ' stroke scaling', fence, "'vector-effect': 'non-scaling-stroke'")
+    }
   }
 
   console.log('host primitives: @deepseek-ai/dsh-client-ui-primitives@' + version)

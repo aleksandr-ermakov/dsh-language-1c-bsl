@@ -459,6 +459,41 @@ await check('a 1C fence reproduces the host card: language as written and two ic
   assert.deepEqual(keywords.map(keyword => textOf(keyword)), ['Если', 'Тогда', 'КонецЕсли'])
 })
 
+await check('the copy and check icons keep their stroke width at 14px, like the host', () => {
+  const tree = record.fence.component({ lang: 'bsl', code: 'А = 1;', streaming: false, t: key => key })
+  const actions = findAll(tree, entry => entry.props.className === 'lang1c-fence-action')
+  const iconOf = action => {
+    const icon = action.children.find(child => child !== null && typeof child === 'object' && typeof child.type === 'function')
+    assert.ok(icon !== undefined, 'the action carries no icon element')
+    return icon.type(icon.props)
+  }
+  const copySvg = iconOf(actions[1])
+  assert.equal(
+    findAll(copySvg, entry => entry.props['vector-effect'] === 'non-scaling-stroke').length,
+    1,
+    'the copy glyph must keep a one-pixel stroke in the 0.3 host',
+  )
+  const wrapSvg = iconOf(actions[0])
+  assert.equal(
+    findAll(wrapSvg, entry => entry.props['vector-effect'] !== undefined).length,
+    0,
+    'fill glyphs have no stroke to scale',
+  )
+
+  clipboardMode = 'ok'
+  const mounted = mount(record.fence.component, { lang: 'bsl', code: 'А = 1;', streaming: false, t: key => key })
+  const copy = findAll(mounted.tree, entry => entry.props.className === 'lang1c-fence-action')[1]
+  copy.props.onClick()
+  return Promise.resolve().then(() => {
+    const after = findAll(mounted.redraw(), entry => entry.props.className === 'lang1c-fence-action')[1]
+    assert.equal(
+      findAll(iconOf(after), entry => entry.props['vector-effect'] === 'non-scaling-stroke').length,
+      1,
+      'the check glyph must keep a one-pixel stroke in the 0.3 host',
+    )
+  })
+})
+
 await check('the wrap toggle pins the source columns and comes back', async () => {
   const mounted = mount(record.fence.component, { lang: 'bsl', code: 'А = 1;', streaming: false, t: key => key })
   const toggle = findAll(mounted.tree, entry => entry.props.className === 'lang1c-fence-action')[0]
