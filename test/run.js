@@ -442,6 +442,7 @@ test('the manifest admits the current DSH and keeps the previous release', () =>
   assert.equal(typeof range, 'string')
   assert.equal(satisfies('0.2.2-rc.5', range), true, 'the previous release stays supported: ' + range)
   assert.equal(satisfies('0.3.0-rc.2', range), true, 'the current release is supported: ' + range)
+  assert.equal(satisfies('0.3.0-rc.3', range), true, 'the current release is supported: ' + range)
   assert.equal(satisfies('0.4.0', range), false, 'the next minor is not promised: ' + range)
   assert.equal(satisfies('0.2.2-alpha.2', range), false, 'an older prerelease is not supported: ' + range)
 })

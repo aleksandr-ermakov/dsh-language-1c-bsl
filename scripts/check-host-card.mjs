@@ -28,7 +28,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /** The primitives release this plugin's card was copied from. */
-const HOST_PRIMITIVES_VERSION = '0.3.0-rc.2'
+const HOST_PRIMITIVES_VERSION = '0.3.0-rc.3'
 
 /** Registry location of one primitives release. */
 const REGISTRY = 'https://registry.npmjs.org/@deepseek-ai/dsh-client-ui-primitives/-/dsh-client-ui-primitives-'

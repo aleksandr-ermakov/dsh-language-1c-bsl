@@ -2,6 +2,14 @@
 
 ## Сделано
 
+- [x] **Совместимость с DSH 0.3.0-rc.3.** Примитивы `0.3.0-rc.3` по карточке
+  совпадают с `0.3.0-rc.2` (`CodeToolbar.tsx`, `CodeCard.module.css`,
+  `markdown/CodeBlock.module.css`, `markdown/CodeBlock.tsx`, `icons/artwork.ts`
+  идентичны), поэтому копии в `stylesheet.css` и `chat-fence.js` не менялись.
+  `HOST_PRIMITIVES_VERSION` в `scripts/check-host-card.mjs` поднят до
+  `0.3.0-rc.3`; `engines.dsh` (`>=0.2.2-rc.5 <0.4.0`) уже включает 0.3.0-rc.3.
+  Upgrade-guide `v0.3.0-rc.2` затрагивает пресеты Chat и Computer Use, наших
+  поверхностей не касается.
 - [x] **Совместимость с DSH 0.3.0-rc.2, поддержка 0.2.2-rc.5 сохранена.**
   `engines.dsh` расширен до `>=0.2.2-rc.5 <0.4.0` (DSH сверяет диапазон с
   `includePrerelease`, поэтому 0.3.0-rc.2 входил и раньше, но 0.3.0 stable —
